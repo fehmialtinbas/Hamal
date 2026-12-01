@@ -1,5 +1,11 @@
 # Hamal
 
+## v0.1.9
+
+- **The minimap button goes where your UI puts addon buttons:** it now sits on the minimap like
+  other addons' buttons, so UI suites that gather minimap buttons into a box of their own
+  (DaylightUI's addon drawer, for one) take it in, and leave it there.
+
 ## v0.1.8
 
 - **What your quests need stays:** if an open quest asks for an item (10 Linen Cloth for a

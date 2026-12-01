@@ -160,9 +160,10 @@ Use **Forget** on a bank alt before you delete it.
 Several ways in, so no UI suite can take them all away:
 
 - **Minimap button.** Click: settings. Right-click at a mailbox: send all. Drag it around the
-  minimap's edge (round or square); Shift-drag puts it anywhere on screen, which keeps it usable
-  if a UI hides the minimap. It isn't a child of the minimap, so button collectors and minimap
-  replacements leave it alone. `/hamal minimap off|on|reset`, or the Options tab.
+  minimap's edge (round or square); Shift-drag puts it anywhere on screen. Like other addons'
+  buttons it sits on the minimap, so UI suites that gather minimap buttons into a box of their own
+  (DaylightUI's addon drawer, for one) take it in too. `/hamal minimap off|on|reset`, or the
+  Options tab.
 - **Key bindings.** Game menu > Options > Keybindings > AddOns > Hamal: open the settings, and
   send all (a key press counts as a click).
 - **`/hamal`** and the game's addon menu on the minimap.

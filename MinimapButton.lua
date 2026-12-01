@@ -1,9 +1,10 @@
 local _, ns = ...
 
--- A button by the minimap, written without libraries. It is a child of UIParent and
--- only anchored to the minimap, so UI suites that hide or collect the minimap's own
--- children leave it alone. Drag it around the minimap's edge (round or square), or
--- Shift-drag it anywhere on screen, which also keeps it usable when a UI hides the minimap.
+-- A button by the minimap, written without libraries. Like other addons' minimap buttons
+-- it is a child of the minimap, with the usual ring and disc, so UI suites that gather
+-- minimap buttons into a box of their own (DaylightUI's addon drawer, for one) take it in
+-- too; from then on they place it. Otherwise drag it around the minimap's edge (round
+-- or square), or Shift-drag it anywhere on screen.
 local Button = {}
 ns.MinimapButton = Button
 
@@ -36,6 +37,12 @@ function Button.Offset(angle, width, height, shape)
   return x * (width / 2 + EDGE_GAP), y * (height / 2 + EDGE_GAP)
 end
 
+-- Has a UI suite taken the button off the minimap into a box of its own?
+local function collected()
+  local parent = button and button:GetParent()
+  return parent ~= nil and parent ~= Minimap and parent ~= UIParent
+end
+
 local function settings()
   local db = ns.db
   db.minimap = db.minimap or {}
@@ -43,7 +50,7 @@ local function settings()
 end
 
 function Button.Place()
-  if not button then return end
+  if not button or collected() then return end
   local cfg = settings()
   button:ClearAllPoints()
   if (cfg.free and cfg.x) or not Minimap then
@@ -57,6 +64,7 @@ end
 
 -- Follow the cursor while dragging (OnUpdate runs only during a drag).
 local function follow()
+  if collected() then return end
   local cfg = settings()
   local cx, cy = GetCursorPosition()
   if IsShiftKeyDown() or not Minimap then
@@ -93,7 +101,7 @@ end
 
 function Button.Create()
   if button then return end
-  button = CreateFrame("Button", "HamalMinimapButton", UIParent)
+  button = CreateFrame("Button", "HamalMinimapButton", Minimap or UIParent)
   button:SetSize(SIZE, SIZE)
   button:SetFrameStrata("MEDIUM")
   if Minimap then button:SetFrameLevel((Minimap:GetFrameLevel() or 0) + 8) end
@@ -116,6 +124,8 @@ function Button.Create()
   border:SetSize(53, 53)
   border:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder")
   border:SetPoint("TOPLEFT")
+  -- Where button collectors look for the parts to restyle.
+  button.icon, button.border, button.background = icon, border, background
 
   button:SetScript("OnClick", ns.Safely(onClick))
   button:SetScript("OnEnter", ns.Safely(onEnter))

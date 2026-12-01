@@ -1,7 +1,7 @@
 local T = require("harness")
 local F = require("fixtures")
 
--- Ways in that other UI suites can't take away: a minimap button of Hamal's own,
+-- Ways in: a minimap button of Hamal's own (which UI suites may gather into a box),
 -- key bindings, the slash command and the mailbox panel.
 
 local function near(a, b) return math.abs(a - b) < 0.01 end
@@ -30,10 +30,23 @@ T.describe("Minimap button", function()
     T.truthy(near(a.x, x) and near(a.y, y), "at the default spot on the ring")
   end)
 
-  T.it("is not a child of the minimap, so hiding the minimap keeps it", function()
+  T.it("is a child of the minimap like other addons' buttons, so button boxes take it in", function()
     local _, ns = F.setup()
-    Minimap:Hide()
-    T.truthy(ns.MinimapButton.button:IsVisible(), "still on screen")
+    local button = ns.MinimapButton.button
+    T.eq(button:GetParent(), Minimap)
+    T.truthy(button.icon and button.border and button.background, "parts where collectors look")
+  end)
+
+  T.it("leaves its place to a UI suite that took it into a box of its own", function()
+    local w, ns = F.setup()
+    local button = ns.MinimapButton.button
+    local box = CreateFrame("Frame", "SomeSuiteDrawer", UIParent)
+    button:SetParent(box) -- what DaylightUI's addon drawer does
+    button:ClearAllPoints()
+    button:SetPoint("CENTER", box, "CENTER", 0, 0)
+    drag(w, button, 1900, 900)
+    SlashCmdList.HAMAL("minimap reset")
+    T.eq(anchor(button).to, box, "still in the box")
   end)
 
   T.it("opens the settings on click and sends all on right-click at a mailbox", function()

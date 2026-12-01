@@ -89,6 +89,8 @@ end
 function Frame:SetChecked(on) self.checked = not not on end
 function Frame:GetChecked() return self.checked == true end
 function Frame:GetName() return self.name end
+function Frame:GetParent() return self.parent end
+function Frame:SetParent(parent) self.parent = parent end
 function Frame:SetID(id) self.id = id end
 function Frame:GetID() return self.id or 0 end
 function Frame:CreateTexture() return Mock.newFrame("Texture", nil, self) end
