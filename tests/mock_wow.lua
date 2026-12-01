@@ -218,7 +218,43 @@ function World:installGlobals()
     if w.cursor then return "item", w.cursor.itemID end
   end
 
-  w.calls = { info = 0, request = 0 }
+  w.calls = { info = 0, request = 0, questLog = 0 }
+
+  -- The quest log (World:TakeQuest): headers and quests in log order. Objective texts
+  -- read "0/10 Linen Cloth" as on newer clients. A test can take it away (w.noQuestLog).
+  w.questLog = w.questLog or {}
+  _G.C_QuestLog = not w.noQuestLog and {
+    GetNumQuestLogEntries = function()
+      w.calls.questLog = w.calls.questLog + 1
+      local quests = 0
+      for _, q in ipairs(w.questLog) do
+        if not q.header then quests = quests + 1 end
+      end
+      return #w.questLog, quests
+    end,
+    GetInfo = function(index)
+      local q = w.questLog[index]
+      if not q then return nil end
+      if q.header then return { title = q.header, isHeader = true } end
+      return { title = q.title, questID = q.questID, isHeader = false, isHidden = q.hidden == true }
+    end,
+    GetQuestObjectives = function(questID)
+      for _, q in ipairs(w.questLog) do
+        if q.questID == questID then
+          local list = {}
+          for i, o in ipairs(q.objectives) do
+            local have = o.type == "item" and math.min(w:CountInBags(o.itemID), o.numRequired) or 0
+            list[i] = {
+              type = o.type, numRequired = o.numRequired, numFulfilled = have, finished = have >= o.numRequired,
+              text = o.text or ("%d/%d %s"):format(have, o.numRequired, w.items[o.itemID].name),
+            }
+          end
+          return list
+        end
+      end
+      return {}
+    end,
+  } or nil
   _G.C_Item = {
     -- Items the test defined count as cached; anything else would need the server.
     IsItemDataCachedByID = function(id) return w.items[id] ~= nil end,
@@ -475,6 +511,38 @@ function World:LockedInBags()
     end
   end
   return n
+end
+
+function World:CountInBags(itemID)
+  local n = 0
+  for _, bag in pairs(self.bags) do
+    for _, it in pairs(bag) do
+      if it.itemID == itemID then n = n + it.count end
+    end
+  end
+  return n
+end
+
+-- Accept a quest. objectives: { { type = "item", itemID = 2589, numRequired = 10 } ... }
+-- (or a `text` of its own). opts: { header = "Elwynn Forest", hidden = true }.
+function World:TakeQuest(questID, objectives, opts)
+  opts = opts or {}
+  if opts.header then table.insert(self.questLog, { header = opts.header }) end
+  table.insert(self.questLog, {
+    questID = questID, title = "Quest " .. questID, objectives = objectives, hidden = opts.hidden,
+  })
+  self:Fire("QUEST_LOG_UPDATE")
+end
+
+-- Turn a quest in or drop it.
+function World:DropQuest(questID)
+  for i, q in ipairs(self.questLog) do
+    if q.questID == questID then
+      table.remove(self.questLog, i)
+      break
+    end
+  end
+  self:Fire("QUEST_LOG_UPDATE")
 end
 
 function World:Fire(event, ...)

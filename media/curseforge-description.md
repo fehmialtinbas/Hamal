@@ -37,6 +37,8 @@ another.
   after all.
 - **Keep some, send the rest:** keep 1, 2, 3 or 5 stacks of an item in your bags (any amount
   with `/hamal keep`), and only the rest goes. Handy for ore you still want to smelt.
+- **What your quests need stays:** if an open quest asks for 10 Linen Cloth or some meat for a
+  cooking turn-in, that many stay in your bags until the quest is done.
 - **Optional:** send everything as soon as you open a mailbox.
 
 ## Settings
@@ -58,8 +60,8 @@ always send to a bank alt, or never send, and how much of it to keep in your bag
 never-send list, and tick **Only items in my bags** to see just what you carry now.
 
 **Options.** Fill the mail when you type a name, send every mail with one click, send when the
-mailbox opens, combine stacks, the never-send list, the tooltip line, Alt-click at the mailbox, the
-minimap button, and the look.
+mailbox opens, combine stacks, the never-send list, the tooltip line, Alt-click at the mailbox,
+leaving what your quests need, the minimap button, and the look.
 
 ## Your items never go to anyone else
 

@@ -2,8 +2,8 @@ local _, ns = ...
 
 -- Where your items go, shown where you look at them:
 --   * the tooltip of an item in your bags says which bank alt gets it ("Hamal: goes to
---     Vault Keeper"), at the mailbox or not, and how many you keep of it (Options can
---     switch this off);
+--     Vault Keeper"), at the mailbox or not, and how many you keep of it or an open
+--     quest asks for (Options can switch this off);
 --   * while a mailbox is open, stacks about to be mailed look greyed out in the game's
 --     own bags;
 --   * at the mailbox, Alt-click on one of them keeps that item in the bags for the rest
@@ -155,10 +155,19 @@ local function altClickOn()
 end
 
 -- At the mailbox, a stack not in this visit's mail that a rule would send: one a keep
--- amount holds back.
+-- amount or an open quest holds back.
 local function keptBack(item)
   local key = ns.Rules.Resolve(item, ns.db)
   return key ~= nil and key ~= ns.NormalizeName(ns.PlayerName())
+end
+
+-- " (you keep 20)", " (a quest needs 10)", both, or "".
+local function holdText(db, itemID)
+  local keep, quest = ns.Rules.KeepAmount(db, itemID), ns.Rules.QuestNeed(db, itemID)
+  if keep and quest then return (" (you keep %d + %d for a quest)"):format(keep, quest) end
+  if keep then return (" (you keep %d)"):format(keep) end
+  if quest then return (" (a quest needs %d)"):format(quest) end
+  return ""
 end
 
 local function onBagItemTooltip(tooltip, bag, slot)
@@ -183,11 +192,10 @@ local function onBagItemTooltip(tooltip, bag, slot)
     hint = altClickOn() and (ns.AltClick() .. ": keep it this time") or nil
   end
   local mule = key and db.mules[key]
-  local keep = item and ns.Rules.KeepAmount(db, item.itemID)
-  local keepText = keep and (" (you keep %d)"):format(keep) or ""
+  local keepText = item and holdText(db, item.itemID) or ""
   if mule then
     tooltip:AddLine(("Hamal: goes to %s%s"):format(mule.name, keepText), GOLD[1], GOLD[2], GOLD[3])
-  elseif hovered and keep and keptBack(item) then
+  elseif hovered and keepText ~= "" and keptBack(item) then
     tooltip:AddLine("Hamal: stays in your bags" .. keepText, GOLD[1], GOLD[2], GOLD[3])
     if hint then hint = ns.AltClick() .. ": keep all of it this time" end
   else

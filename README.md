@@ -59,6 +59,7 @@ bags** at the bottom to see just what you carry now. Hamal remembers both choice
 - Say which bank alt gets an item in its tooltip (on by default).
 - At the mailbox, Alt-click (Option-click on a Mac) an item in your bags to keep it there this
   time (on by default).
+- Leave the items your open quests ask for in your bags (on by default).
 - At the bottom: the version and the address of the source code and bug reports, in a box you can
   copy from.
 
@@ -102,6 +103,14 @@ stay, as few items as possible, so "keep 5" with stacks of 20 keeps one stack of
 stacks aren't greyed out, and their tooltip says `Hamal: stays in your bags (you keep 20)`. An
 item you keep some of is combined before mailing only when the amount is whole stacks, because one
 combined stack could keep more than you asked.
+
+**What your quests need stays.** A quest wants 10 Linen Cloth, or some meat for a cooking turn-in?
+At the mailbox Hamal reads your quest log and leaves that many in your bags; the rest goes. Once
+the quest is turned in or dropped, the item goes again. It works like a keep amount (whole stacks,
+added to any keep amount you set): the tooltip says `Hamal: stays in your bags (a quest needs 10)`
+and the Items tab says `10 for a quest`. The quest log names items rather than numbering them, so
+Hamal matches them by name. Switch it off under Options; `/hamal status` lists what your open
+quests ask for.
 
 **How many items per mail.** A mail takes 12 stacks (Hamal reads the limit from the game). Hamal
 queues every outgoing stack, fills a mail, sends it, and fills the next one when the server confirms,

@@ -449,6 +449,7 @@ local function destinationText(db, entry)
   if entry.destination then
     local name = db.mules[entry.destination].name
     local keep = entry.keep and (", keeps %d"):format(entry.keep) or ""
+    if entry.quest then keep = keep .. (", %d for a quest"):format(entry.quest) end
     if reason == "item" then return ("|cff66ff66%s|r (picked)%s"):format(name, keep) end
     local def = ns.Categories.byKey[reason]
     return ("|cff66ff66%s|r (%s)%s"):format(name, def and def.label:lower() or reason, keep)
@@ -827,8 +828,13 @@ local function buildOptionsTab(pane)
   ui.altClickCheck = checkBox(pane, LEFT, -220, labelWidth, option("altClickKeep"))
   ui.altClickCheck.label:SetText(("At the mailbox, %s an item in my bags to keep it there this time")
     :format(ns.AltClick()))
+  ui.questCheck = checkBox(pane, LEFT, -248, labelWidth, function(self)
+    ns.db.options.questNeeds = self:GetChecked() and true or false
+    ns.UI.RequestRefresh()
+  end)
+  ui.questCheck.label:SetText("Leave the items my open quests ask for in my bags, as many as each quest wants")
 
-  local excludeY = -278
+  local excludeY = -306
   text(pane, "Never send (any bank alt)", "GameFontNormal", LEFT, excludeY + 18)
   ui.excludeDrop = dropZone(pane, LEFT, excludeY, "Drag an item here to keep it in your bags.", addExclude)
   ui.excludeMore = text(pane, "", "GameFontDisableSmall", LEFT, excludeY - 2 * (ICON + ICON_GAP))
@@ -874,6 +880,7 @@ local function refreshOptions(db)
   ui.darkCheck:SetChecked(db.options.look == "dark")
   ui.tooltipCheck:SetChecked(db.options.bagTooltips)
   ui.altClickCheck:SetChecked(db.options.altClickKeep)
+  ui.questCheck:SetChecked(db.options.questNeeds)
   layoutIcons(panes.options, ui.excludeButtons, ns.SortedIDs(db.exclude), LEFT + ICON + 8, ui.excludeY,
     removeExclude, ui.excludeMore)
 end

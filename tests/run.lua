@@ -19,5 +19,6 @@ require("spec_access")
 require("spec_look")
 require("spec_bagmarks")
 require("spec_keep")
+require("spec_quests")
 
 os.exit(T.report() and 0 or 1)

@@ -22,11 +22,12 @@ function Stacker.MaxStack(itemID)
   return nil
 end
 
--- An item with a keep amount (Rules.KeepAmount) is combined only when that amount is
--- whole stacks. Otherwise combining could keep far more than asked: for "keep 5", five
--- stacks of 3 keep 6, but one combined stack of 15 would keep all 15.
+-- An item with a keep amount or one an open quest asks for (Rules.HoldAmount) is combined
+-- only when that amount is whole stacks. Otherwise combining could keep far more than
+-- asked: for "keep 5", five stacks of 3 keep 6, but one combined stack of 15 would keep
+-- all 15.
 function Stacker.Combinable(db, itemID, max)
-  local amount = ns.Rules.KeepAmount(db, itemID)
+  local amount = ns.Rules.HoldAmount(db, itemID)
   return not amount or amount % max == 0
 end
 

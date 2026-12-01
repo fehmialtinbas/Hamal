@@ -161,6 +161,7 @@ function Items.Collect(db)
     e.isBound = (e.boundStacks or 0) > 0 and (e.freeStacks or 0) == 0
     e.destination, e.reason = Items.Destination(db, e, keys)
     e.keep = ns.Rules.KeepAmount(db, id)
+    e.quest = e.destination and ns.Rules.QuestNeed(db, id) or nil
     e.group, e.groupLabel, e.groupRank = Items.GroupOf(e)
     list[#list + 1] = e
   end

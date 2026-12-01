@@ -1,5 +1,14 @@
 # Hamal
 
+## v0.1.8
+
+- **What your quests need stays:** if an open quest asks for an item (10 Linen Cloth for a
+  turn-in, meat for a cooking quest), that many stay in your bags and only the rest goes to your
+  bank alt. Once the quest is turned in or dropped, the item goes as before. Whole stacks stay,
+  on top of any keep amount you set. The tooltip says `(a quest needs 10)`, the Items tab says
+  `10 for a quest`, and a box under Options switches it off. `/hamal status` lists what your open
+  quests ask for.
+
 ## v0.1.7
 
 - **Keep some, send the rest:** click an item on the Items tab and choose how much of it stays in

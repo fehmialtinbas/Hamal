@@ -147,6 +147,7 @@ local DEFAULTS = {
     look = "game",          -- "game" or "dark" (see Theme.lua)
     bagTooltips = true,     -- "Hamal: goes to ..." in the tooltip of items in your bags
     altClickKeep = true,    -- at the mailbox, Alt-click a bag item to keep it in the bags this visit
+    questNeeds = true,      -- what open quests ask for stays in the bags (Quests.lua)
     itemsBagsOnly = false,  -- the Items tab lists only what is in the bags now
     itemsShow = "all",      -- the Items tab's Show button: "all", "going", "staying" or "never"
   },

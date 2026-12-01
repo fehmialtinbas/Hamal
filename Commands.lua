@@ -69,6 +69,7 @@ function handlers.status()
   ns.Print("  options: fill on name %s | one-click chain %s | send on open %s | combine stacks %s",
     onOff(db.options.autoAttach), onOff(db.options.chain), onOff(db.options.autoSendOnOpen),
     onOff(db.options.stackFirst))
+  ns.Print("  open quests ask for: %s (left in your bags: %s)", ns.Quests.Describe(), onOff(db.options.questNeeds))
   local base, perStack, learned = ns.Mailer.Postage()
   ns.Print("  postage: %s per stack + %s per mail (%s)", ns.FormatMoney(perStack), ns.FormatMoney(base),
     learned and "measured in the game" or "assumed until the first mail")

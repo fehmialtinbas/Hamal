@@ -36,6 +36,20 @@ function Rules.KeepAmount(db, itemID)
   return math.floor(amount)
 end
 
+-- How many of an item your open quests ask for (Quests.lua), when Options lets them keep it.
+function Rules.QuestNeed(db, itemID)
+  if not db.options.questNeeds then return nil end
+  return ns.Quests.Need(itemID)
+end
+
+-- How many of an item stay in the bags, or nil: the keep amount plus what open quests ask
+-- for. A turn-in takes its share, and the keep amount is what you want left after it.
+function Rules.HoldAmount(db, itemID)
+  local keep, quest = Rules.KeepAmount(db, itemID), Rules.QuestNeed(db, itemID)
+  if keep and quest then return keep + quest end
+  return keep or quest
+end
+
 -- Which of an item's outgoing stacks stay so that at least `amount` remain in the bags.
 -- Whole stacks only (nothing is split), and as few items as possible: the smallest stack
 -- that covers what is still missing; when none does, the biggest one, and on. Taking a

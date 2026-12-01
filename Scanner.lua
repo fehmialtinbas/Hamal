@@ -80,14 +80,20 @@ local function byKind(a, b)
 end
 
 -- Every bag stack a rule sends to a bank alt, as a list of { item, key, reason }, and
--- the set of those stacks that stay because of a keep amount (see Rules.PickKept).
+-- the set of those stacks that stay because of a keep amount or an open quest
+-- (Rules.HoldAmount, Rules.PickKept).
 local function resolveBags(db, keys)
-  local going, keepGroups = {}, nil
+  local going, holds, keepGroups = {}, {}, nil
   Scanner.EachItem(function(item)
     local key, reason = ns.Rules.Resolve(item, db, keys)
     if not key then return end
     going[#going + 1] = { item = item, key = key, reason = reason }
-    if ns.Rules.KeepAmount(db, item.itemID) then
+    local amount = holds[item.itemID]
+    if amount == nil then
+      amount = ns.Rules.HoldAmount(db, item.itemID) or false
+      holds[item.itemID] = amount
+    end
+    if amount then
       keepGroups = keepGroups or {}
       local group = keepGroups[item.itemID] or {}
       keepGroups[item.itemID] = group
@@ -96,7 +102,7 @@ local function resolveBags(db, keys)
   end)
   local kept = {}
   for itemID, stacks in pairs(keepGroups or {}) do
-    for _, stack in ipairs(ns.Rules.PickKept(stacks, ns.Rules.KeepAmount(db, itemID))) do
+    for _, stack in ipairs(ns.Rules.PickKept(stacks, holds[itemID])) do
       kept[stack] = true
     end
   end
@@ -123,12 +129,12 @@ function Scanner.SlotKey(bag, slot)
 end
 
 -- How many stacks of one item go once partial stacks are combined (see Stacker.lua) and
--- a keep amount has held some back. totals.count: every item of it a rule sends, kept
--- ones too; totals.stacks: the stacks that go without combining.
+-- a keep amount or an open quest has held some back. totals.count: every item of it a
+-- rule sends, kept ones too; totals.stacks: the stacks that go without combining.
 local function combinedStacks(db, itemID, totals)
   local max = ns.Stacker.MaxStack(itemID)
   if not max or max <= 0 or not ns.Stacker.Combinable(db, itemID, max) then return totals.stacks end
-  local amount = ns.Rules.KeepAmount(db, itemID)
+  local amount = ns.Rules.HoldAmount(db, itemID)
   if not amount then return math.min(totals.stacks, math.ceil(totals.count / max)) end
   local combined = {}
   for _ = 1, math.floor(totals.count / max) do combined[#combined + 1] = { count = max } end

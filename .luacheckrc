@@ -80,4 +80,7 @@ read_globals = {
   -- Bag marks (BagMarks.lua).
   "ContainerFrameCombinedBags",
   "NUM_CONTAINER_FRAMES",
+  -- What open quests ask for (Quests.lua).
+  "C_QuestLog",
+  "issecretvalue",
 }

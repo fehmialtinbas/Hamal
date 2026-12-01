@@ -13,6 +13,7 @@ Core.lua
 Categories.lua
 Mules.lua
 Rules.lua
+Quests.lua
 Scanner.lua
 Stacker.lua
 Characters.lua
